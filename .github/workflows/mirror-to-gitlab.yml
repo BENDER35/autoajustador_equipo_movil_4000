@@ -1,0 +1,31 @@
+name: Mirror to GitLab
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["**"]
+  delete:
+  workflow_dispatch:
+
+jobs:
+  mirror:
+    if: github.repository == 'BENDER35/autoajustador_equipo_movil_4000'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Push mirror to GitLab
+        env:
+          GITLAB_TOKEN: ${{ secrets.GITLAB_MIRROR_TOKEN }}
+        run: |
+          set -e
+          if [ -z "$GITLAB_TOKEN" ]; then
+            echo "Missing GITLAB_MIRROR_TOKEN secret" >&2
+            exit 1
+          fi
+          git config --global user.name "mirror-bot"
+          git config --global user.email "mirror-bot@users.noreply.github.com"
+          git remote add gitlab "https://oauth2:${GITLAB_TOKEN}@gitlab.com/BENDER_5000/autoajustador_equipo_movil_4000.git" || git remote set-url gitlab "https://oauth2:${GITLAB_TOKEN}@gitlab.com/BENDER_5000/autoajustador_equipo_movil_4000.git"
+          git push --prune gitlab "+refs/heads/*:refs/heads/*" "+refs/tags/*:refs/tags/*"
