@@ -1,0 +1,21 @@
+# build
+**/bin/
+**/obj/
+**/.vs/
+*.user
+*.suo
+
+# python
+__pycache__/
+*.pyc
+
+# packages
+dist/
+release/
+*.zip
+*.tar.gz
+*.7z
+
+# local
+.DS_Store
+Thumbs.db
